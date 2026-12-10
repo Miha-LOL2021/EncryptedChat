@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+packages/
+*.user
+.idea/
+.venv/
+venv/
+__pycache__/
+*.pyc
+accounts.json
+.DS_Store
+Thumbs.db
