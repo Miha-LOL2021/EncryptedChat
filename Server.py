@@ -1,6 +1,5 @@
 import socket
 import threading
-
 from protocol import send_message, recv_message
 
 
@@ -40,11 +39,11 @@ clients_lock = threading.Lock()
 HOST = "0.0.0.0"
 PORT = 8080
 
-sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-sock.bind((HOST, PORT))
-sock.listen()
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind((HOST, PORT))
+server.listen()
 
 
 while True:
-    conn, addr = sock.accept()
+    conn, addr = server.accept()
     threading.Thread(target=handle_client, args=(conn, addr)).start()
