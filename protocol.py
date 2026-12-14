@@ -1,4 +1,6 @@
+import json
 import struct
+from rsa import encrypt, decrypt
 
 
 def send_message(sock, data):
@@ -25,3 +27,14 @@ def recv_message(sock):
         return None
     msg = recv_exact(sock, length)
     return msg
+
+
+def send_encrypted(sock, text, key):
+    send_message(sock, json.dumps(encrypt(text, key)).encode())
+
+
+def recv_encrypted(sock, private_key):
+    raw = recv_message(sock)
+    if raw is None:
+        return None
+    return decrypt(json.loads(raw.decode()), private_key)
