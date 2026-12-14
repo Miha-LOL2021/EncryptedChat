@@ -2,6 +2,16 @@ EncryptedChat
 
 A small chat in Python that I rewrote from scratch so I understand every part of it. server.py accepts clients over TCP and sends every message to everyone else, each client gets its own thread. client.py asks for your name, connects and then you just type. Messages show who wrote them and the time, and everyone sees when someone joins or leaves.
 
+![Dana's window](docs/client-dana.png)
+
+![Avi's window](docs/client-avi.png)
+
+This is a short chat between two clients on the same computer. Each one sees the other's messages with the time, and their own messages are just what they typed.
+
+![The server](docs/server.png)
+
+The server window only shows who joined and who left, it doesn't print the messages.
+
 protocol.py is how both sides talk. TCP is a stream, not separate messages, so one recv can return half a message or two of them glued together. Before every message I send its length in 4 bytes, and the other side reads exactly that many bytes.
 
 rsa.py is my own RSA: it finds two random primes, makes the keys (e = random prime, checked with gcd so d exists) and encrypts text byte by byte. When a client connects, the server sends its public key and the client sends its own. The client encrypts with the server's key, the server decrypts it and encrypts it again for every other client with that client's key. So nothing goes over the network as plain text.
