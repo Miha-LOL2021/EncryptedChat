@@ -1,6 +1,6 @@
 EncryptedChat
 
-A small chat in Python that I rewrote from scratch so I understand every part of it. Server.py accepts clients over TCP and sends every message to everyone else, each client gets its own thread. Client.py connects and then you just type. Incoming messages are shown with the time.
+A small chat in Python that I rewrote from scratch so I understand every part of it. Server.py accepts clients over TCP and sends every message to everyone else, each client gets its own thread. Client.py asks for your name, connects and then you just type. Messages show who wrote them and the time, and everyone sees when someone joins or leaves.
 
 protocol.py is how both sides talk. TCP is a stream, not separate messages, so one recv can return half a message or two of them glued together. Before every message I send its length in 4 bytes, and the other side reads exactly that many bytes.
 

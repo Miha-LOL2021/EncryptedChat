@@ -48,7 +48,7 @@ while True:
     if not text.strip():
         continue
     if len(text) > 500:
-        print("message is to long")
+        print("message is too long")
         continue
     try:
         send_encrypted(client, text, server_key)
