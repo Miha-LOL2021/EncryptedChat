@@ -1,13 +1,21 @@
 EncryptedChat
 
-A simple chat in Python. Server.py accepts clients over TCP and sends every message to everyone else, one thread per client. Client.py connects, asks for your name, and then you just type.
+A small chat in Python that I rewrote from scratch so I understand every part of it. Server.py accepts clients over TCP and sends every message to everyone else, each client gets its own thread. Client.py connects and then you just type. Incoming messages are shown with the time.
 
-RSA_Encryption.py is a small RSA implementation: it generates two primes, makes the keys and encrypts a string byte by byte. It's not connected to the chat yet, so right now messages go over the network as plain text. Hooking it up is the next step.
+protocol.py is how both sides talk. TCP is a stream, not separate messages, so one recv can return half a message or two of them glued together. Before every message I send its length in 4 bytes, and the other side reads exactly that many bytes.
 
-To run it you need Python 3.8 or newer, no extra libraries. Start the server with python Server.py, then in another terminal (or a few) run python Client.py.
+rsa.py is my own RSA: it finds two random primes, makes the keys (e = random prime, checked with gcd so d exists) and encrypts text byte by byte. When a client connects, the server sends its public key and the client sends its own. The client encrypts with the server's key, the server decrypts it and encrypts it again for every other client with that client's key. So nothing goes over the network as plain text.
 
-By default the client connects to 127.0.0.1:12345. To chat between computers, change SERVER_HOST in Client.py to the server's IP. Type exit to leave.
+To run it you need Python 3.8 or newer, no extra libraries. Start the server with python Server.py, then in another terminal (or a few) run python Client.py. The client connects to 127.0.0.1:8080. To chat between computers, change HOST in Client.py to the server's IP. Type exit to leave.
 
-Known issues: the client list is shared between threads without a lock. The code assumes one recv is one message, but TCP is a stream, so long or fast messages can get split or glued together. Key generation doesn't check that gcd(E, T) == 1, so sometimes it can't find D. Encrypting each byte separately with small primes is textbook RSA. It's fine for learning, but it isn't secure.
+This is a learning project and it isn't secure. Things I know about:
 
-What I want to do next: length-prefixed messages, a lock around the client list, a key exchange when a client connects, and then encrypt the messages.
+- RSA here encrypts one byte at a time. There are only 256 possible bytes, so anyone with the public key can encrypt all of them, make a table and read every message. The same letter also always gives the same cipher. Real RSA encrypts bigger blocks with random padding (OAEP).
+- It's not end to end. The server decrypts every message, so whoever runs the server reads everything.
+- No protection from a man in the middle. Public keys aren't checked, so someone in the middle can swap a key for their own. Real systems use certificates or compare key fingerprints.
+- The keys are tiny. P and Q are around 10^12 to 10^14, so N can be factored quickly. Real keys are 2048 bits or more.
+- Messages have no integrity check. Someone can change a message or send an old one again and nobody will notice. That needs a signature or a MAC.
+- Metadata is visible: who is connected, when they write and how long every message is, because the length goes in plain text.
+- Anyone can connect, there's no login and no limits, so the server can be flooded with connections.
+
+In real life all of this is solved with TLS. RSA (or ECDH) is only used to agree on a key, and the messages themselves are encrypted with AES.
