@@ -42,7 +42,7 @@ threading.Thread(target=receive, args=(client,), daemon=True).start()
 send_encrypted(client, username, server_key)
 
 while True:
-    text = input("=>")
+    text = input()
     if text == "exit":
         break
     if not text.strip():

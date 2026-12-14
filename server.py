@@ -24,6 +24,7 @@ def handle_client(conn, addr):
         username = recv_encrypted(conn, PRIVATE_KEY)
         if username is None:
             return
+        print(f"{username} joined")
         broadcast(f"{username} joined the chat", conn)
         with clients_lock:
             clients[conn] = client_key, username
@@ -31,12 +32,12 @@ def handle_client(conn, addr):
             msg = recv_encrypted(conn, PRIVATE_KEY)
             if msg is None:
                 break
-            print(username, msg)
             broadcast(f"{username}: {msg}", conn)
     except (OSError, ValueError):
         pass
     finally:
         if username is not None:
+            print(f"{username} left")
             broadcast(f"{username} left the chat", conn)
         with clients_lock:
             clients.pop(conn, None)
